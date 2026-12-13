@@ -316,7 +316,7 @@ const sync=t=>{$('sync').textContent=t;$('sync').hidden=!t};
   notes={};for(const d of snap.docs){const v=d.data();if(v&&typeof v.school==='string'){(notes[v.school]=notes[v.school]||[]).push({id:d.id,author:String(v.author||'?'),text:String(v.text||''),status:String(v.status||''),at:Number(v.at)||0})}}
   cards.forEach(drawNotes);check('n',snap)},fail);
  fb.onSnapshot(fb.collection(db,'details'),{includeMetadataChanges:true},snap=>{
-  info={};for(const d of snap.docs)info[d.id]=d.data();check('d',snap)},fail);
+  info={};for(const d of snap.docs){const v=d.data();if(v.price||v.priceUrl||v.scheduleUrl||(v.days||[]).some(Boolean))info[d.id]=v}check('d',snap)},fail);
 })();
 </script>
 </body>
