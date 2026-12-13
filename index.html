@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sale do kosza – Poznań</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1d2127;--mut:#636a73;--line:#e3ddd3;--acc:#c4520f;--ok:#1f7a45;--okbg:#e3f3e8;--warn:#8a5a00;--warnbg:#fbf0d2;--no:#a12b2b}
+@media (prefers-color-scheme:dark){:root{--bg:#15171b;--card:#1e2127;--ink:#eceef1;--mut:#9aa2ad;--line:#333841;--acc:#ff8a45;--ok:#6fd39a;--okbg:#193326;--warn:#f0c264;--warnbg:#382d12;--no:#ff8f8f}}
+:root[data-theme="dark"]{--bg:#15171b;--card:#1e2127;--ink:#eceef1;--mut:#9aa2ad;--line:#333841;--acc:#ff8a45;--ok:#6fd39a;--okbg:#193326;--warn:#f0c264;--warnbg:#382d12;--no:#ff8f8f}
+:root[data-theme="light"]{--bg:#f6f3ee;--card:#fff;--ink:#1d2127;--mut:#636a73;--line:#e3ddd3;--acc:#c4520f;--ok:#1f7a45;--okbg:#e3f3e8;--warn:#8a5a00;--warnbg:#fbf0d2;--no:#a12b2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0}
+a{color:var(--acc)}
+.mut{color:var(--mut);font-size:13px}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+button{cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+
+[hidden]{display:none!important}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
+.filters .wide{grid-column:1/-1}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;background:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+#sync{padding:8px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:13px;margin-top:10px}
+.gm{font-family:Roboto,Arial,sans-serif;font-weight:400;font-size:13px;color:var(--mut);white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.tag.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.tag.wait{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.tag.no{color:var(--no);border-color:var(--no)}
+.tel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:18px;font-weight:650;margin:4px 0}
+.tel button{font-size:12px;font-weight:400;padding:3px 9px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--acc)}
+table{border-collapse:collapse;margin:8px 0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+.note{border-left:3px solid var(--acc);padding:2px 0 2px 10px;margin:8px 0}
+.note button{font-size:12px;padding:1px 8px;margin-left:6px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+form .wide,form textarea,form button.primary,form .err{grid-column:1/-1}
+form label{display:flex;align-items:center;gap:6px;font-size:13px}
+form label span{width:24px}
+form label input{flex:1}
+.err{color:var(--no);font-size:13px}
+footer{margin-top:24px}
+h3{font-size:16px;margin:22px 0 0}
+.group>.gbtn{margin-top:8px}
+#closed{margin-top:22px}
+#closed>summary{font-weight:600}
+#closed .card{opacity:.75}
+.quick{margin:6px 0 0}
+#toast{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Sale do kosza w Poznaniu</h1>
+<div class="mut">Szkoły z salą i numerem telefonu. Stan na 13.12.2026. Lista może być niepełna.</div>
+<div id="sync" role="status">Ładuję…</div>
+<div class="box">
+<strong>Czasy dojazdu</strong>
+<div class="mut" id="tinfo">Teraz pokazane są szacunki z odległości.</div>
+<div class="row" id="gbar" hidden><label>Dzień <select id="day"><option value="1">poniedziałek</option><option value="2">wtorek</option><option value="3" selected>środa</option><option value="4">czwartek</option><option value="5">piątek</option><option value="6">sobota</option><option value="0">niedziela</option></select></label></div>
+</div>
+<div class="filters">
+<input id="q" class="wide" type="search" placeholder="Szukaj: nazwa lub ulica" aria-label="Szukaj">
+<select id="fd" aria-label="Dzielnica"><option value="">Wszystkie dzielnice</option><option>Centrum</option><option>Jeżyce</option><option>Łazarz</option><option>Wilda</option><option>Grunwald</option><option>Winogrady</option><option>Rataje</option></select>
+<select id="fr" aria-label="Wynajem"><option value="">Każdy wynajem</option><option value="yes">Ogłaszają wynajem</option><option value="past">Ogłaszają lub wynajmowali</option><option value="info">Mamy cennik lub harmonogram</option></select>
+<select id="fb" aria-label="Boisko"><option value="">Każda sala</option><option value="full">Pełne lub prawie pełne</option><option value="nosmall">Bez małych</option></select>
+<select id="fs" aria-label="Status rozmów"><option value="">Każdy status</option></select>
+<select id="so" class="wide" aria-label="Sortowanie"><option value="rent">Sortuj: wynajem, potem odległość</option><option value="km">Sortuj: najbliżej dworca</option><option value="ptg">Sortuj: najkrócej MPK</option></select>
+</div>
+<div class="mut" id="count"></div>
+<div id="list">
+<section class="group" id="gtalk"><h3 id="htalk"></h3><button type="button" class="primary gbtn" id="gfetch" hidden></button><div id="ltalk"></div></section>
+<section class="group" id="gnew"><h3 id="hnew"></h3><div id="lnew"></div></section>
+<details id="closed"><summary id="hclosed"></summary><div class="mut">Nie wynajmują albo nie odebrali 4 razy. Nic nie jest skasowane: otwórz notatki i wybierz status „Przywróć na listę”.</div><div id="lclosed"></div></details>
+</div>
+<div id="toast" role="status" hidden></div>
+<footer class="mut">Czasy „Google Maps” pochodzą z usługi Google. Korzystając z nich, akceptujesz <a href="https://maps.google.com/help/terms_maps/">Warunki korzystania z Map Google</a> i <a href="https://policies.google.com/privacy">Politykę prywatności Google</a>. Notatki, cenniki i harmonogramy są zapisywane w bazie Firebase i widoczne dla każdego, kto zna adres strony; każdy taki odwiedzający może je też zmieniać. Nie wpisuj prywatnych danych.</footer>
+</main>
+<script src="config.js"></script>
+<script type="application/json" id="data">[{"n": "SP 26", "d": "Łazarz", "a": "ul. Berwińskiego 2/4", "p": "61 866 35 79", "rent": "TAK – ogłoszony", "hall": "hala, wynajem całości lub części", "rate": "Do ustalenia", "km": 0.9, "ptg": 15, "ptb": 15, "wg": 15, "wb": 15, "cg": 10, "cb": 5, "hours": "8:00–15:00", "note": "Stary cennik, potwierdzić stawki", "src": "sp26.zsipo.poznan.pl, BIP", "key": "sp-26", "seed": {"price": "600 / 450 / 250 zł/h (całość, 2/3, 1/3) – cennik 2023/24", "priceUrl": "https://sp26.edu.pl/wp-content/uploads/2024/08/regulamin-najmucennik.pdf"}}, {"n": "ZS Sióstr Zmartwychwstanek", "d": "Łazarz", "a": "ul. Głogowska 145", "p": "571 237 730", "rent": "TAK – ogłoszony", "hall": "duża hala, także do kosza", "rate": "Do ustalenia", "km": 2.4, "ptg": 20, "ptb": 25, "wg": 40, "wb": 40, "cg": 15, "cb": 10, "hours": "", "note": "Numer do wynajmu; sekretariat 61 866 52 59", "src": "gloszp.pl", "key": "zs-siostr-zmartwychwstanek"}, {"n": "ZS z Oddz. Sportowymi nr 1", "d": "Winogrady", "a": "os. Pod Lipami 106", "p": "61 820 05 91 w. 104", "rent": "TAK – ogłoszony", "hall": "hala sportowa", "rate": "Do ustalenia", "km": 3.8, "ptg": 30, "ptb": 30, "wg": 60, "wb": 60, "cg": 20, "cb": 15, "hours": "pn 8–16, wt–pt 7:30–15:30, przerwa 11–12:30", "note": "Wynajem: Joanna Wiłun", "src": "szkolapodlipami.pl", "key": "zs-z-oddz-sportowymi-nr-1"}, {"n": "SP 78", "d": "Grunwald (obrzeża)", "a": "ul. Żonkilowa 34", "p": "61 867 79 16", "rent": "TAK – ogłoszony", "hall": "sala gimnastyczna", "rate": "Do ustalenia", "km": 6.9, "ptg": 45, "ptb": 40, "wg": 115, "wb": 115, "cg": 35, "cb": 25, "hours": "pn–pt 7:00–15:00", "note": "Ma harmonogram sali online", "src": "sp78poznan.pl", "key": "sp-78", "seed": {"price": "Cennik od 09.2024 (w pliku)", "priceUrl": "https://sp78poznan.pl/wp-content/uploads/2024/08/1545_240829093702_001.pdf", "scheduleUrl": "https://docs.google.com/spreadsheets/d/1CKAfiJAlcgglvOPEz4NsDSEvxAZ4hE5n3B1g6rzR9cw/edit?usp=sharing"}}, {"n": "SP 59", "d": "Rataje (obrzeża)", "a": "ul. Baranowska 1", "p": "61 879 31 96", "rent": "Był: umowa 2025", "hall": "hala sportowa i sala gimnastyczna", "rate": "Do ustalenia", "km": 5.6, "ptg": 35, "ptb": 35, "wg": 90, "wb": 90, "cg": 30, "cb": 20, "hours": "", "note": "Umowa najmu III–XI 2025 w rejestrze umów", "src": "nabor.pcss.pl, BIP", "key": "sp-59"}, {"n": "SP 72", "d": "Grunwald", "a": "ul. Newtona 2", "p": "61 867 09 29", "rent": "Był: umowa 2023", "hall": "hala z trybunami, bez wymiarów", "rate": "Do ustalenia", "km": 3.8, "ptg": 30, "ptb": 30, "wg": 60, "wb": 60, "cg": 20, "cb": 15, "hours": "", "note": "Klub ORION wynajmował w 2023", "src": "poznan.pl, BIP", "key": "sp-72"}, {"n": "ZS Handlowych", "d": "Łazarz / Jeżyce", "a": "ul. Śniadeckich 54/58", "p": "61 865 86 83", "rent": "Nie sprawdzone", "hall": "sala 19×13 m + 2 sale 9×7 m", "rate": "Mała", "km": 0.6, "ptg": 10, "ptb": 10, "wg": 10, "wb": 10, "cg": 10, "cb": 5, "hours": "", "note": "", "src": "zsh.edu.pl", "key": "zs-handlowych"}, {"n": "II LO", "d": "Łazarz", "a": "ul. Matejki 8/10", "p": "61 866 28 92", "rent": "Nie sprawdzone", "hall": "w miejskim wykazie, bez opisu", "rate": "Do ustalenia", "km": 0.8, "ptg": 15, "ptb": 15, "wg": 15, "wb": 15, "cg": 10, "cb": 5, "hours": "", "note": "", "src": "poznan.pl", "key": "ii-lo"}, {"n": "ZS nr 5 (SP 42)", "d": "Wilda", "a": "ul. Różana 1/3", "p": "61 835 14 17", "rent": "Nie sprawdzone", "hall": "sala gimnastyczna i szermiercza", "rate": "Do ustalenia", "km": 1.0, "ptg": 15, "ptb": 15, "wg": 15, "wb": 15, "cg": 10, "cb": 5, "hours": "", "note": "", "src": "nabor.pcss.pl", "key": "zs-nr-5-sp-42"}, {"n": "SP 9", "d": "Łazarz", "a": "ul. Łukaszewicza 9/13", "p": "61 866 33 65", "rent": "Nie sprawdzone", "hall": "sala 22×11,5 m", "rate": "Rekreacyjnie", "km": 1.1, "ptg": 15, "ptb": 15, "wg": 15, "wb": 15, "cg": 10, "cb": 5, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-9"}, {"n": "ZS Budownictwa nr 1", "d": "Centrum", "a": "ul. Rybaki 17", "p": "61 854 27 53", "rent": "Nie sprawdzone", "hall": "w miejskim wykazie, bez opisu", "rate": "Do ustalenia", "km": 1.2, "ptg": 15, "ptb": 20, "wg": 20, "wb": 20, "cg": 10, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "zs-budownictwa-nr-1"}, {"n": "SP 36", "d": "Jeżyce", "a": "ul. Słowackiego 54/56", "p": "61 847 58 20", "rent": "Nie sprawdzone", "hall": "sala gimnastyczna", "rate": "Do ustalenia", "km": 1.2, "ptg": 15, "ptb": 20, "wg": 20, "wb": 20, "cg": 10, "cb": 10, "hours": "", "note": "", "src": "nabor.pcss.pl", "key": "sp-36"}, {"n": "SP 33 / XXXIII LO", "d": "Łazarz", "a": "ul. Wyspiańskiego 27", "p": "61 866 42 26", "rent": "Nie sprawdzone", "hall": "sale gimnastyczne", "rate": "Do ustalenia", "km": 1.3, "ptg": 15, "ptb": 20, "wg": 20, "wb": 20, "cg": 10, "cb": 10, "hours": "", "note": "", "src": "nabor.pcss.pl", "key": "sp-33-xxxiii-lo"}, {"n": "SP 25", "d": "Wilda", "a": "ul. Prądzyńskiego 53", "p": "61 833 10 10", "rent": "Nie sprawdzone", "hall": "w miejskim wykazie, bez opisu", "rate": "Do ustalenia", "km": 1.3, "ptg": 15, "ptb": 20, "wg": 20, "wb": 20, "cg": 10, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-25"}, {"n": "III LO", "d": "Centrum", "a": "ul. Strzelecka 10", "p": "61 852 46 50", "rent": "Nie sprawdzone", "hall": "sala sportowa 803 m² + sala 22×11,6 m", "rate": "Prawdopodobnie pełne", "km": 1.4, "ptg": 15, "ptb": 20, "wg": 25, "wb": 25, "cg": 10, "cb": 10, "hours": "", "note": "Ocena po powierzchni", "src": "poznan.pl", "key": "iii-lo"}, {"n": "VI LO", "d": "Centrum", "a": "ul. Krakowska 17a", "p": "61 852 46 22", "rent": "Nie sprawdzone", "hall": "sala 266 m²", "rate": "Rekreacyjnie", "km": 1.4, "ptg": 15, "ptb": 20, "wg": 25, "wb": 25, "cg": 10, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "vi-lo"}, {"n": "SP 23", "d": "Jeżyce", "a": "ul. Norwida 21", "p": "61 847 45 93", "rent": "Nie sprawdzone", "hall": "sala 22×12,5 m", "rate": "Rekreacyjnie", "km": 1.5, "ptg": 15, "ptb": 20, "wg": 25, "wb": 25, "cg": 10, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-23"}, {"n": "LO św. Marii Magdaleny", "d": "Centrum", "a": "ul. Garbary 24", "p": "61 852 77 05", "rent": "Nie sprawdzone", "hall": "hala sportowa", "rate": "Do ustalenia", "km": 1.8, "ptg": 20, "ptb": 20, "wg": 30, "wb": 30, "cg": 15, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "lo-sw-marii-magdaleny"}, {"n": "VIII LO", "d": "Centrum", "a": "ul. Cegielskiego 1", "p": "61 866 10 37", "rent": "Nie sprawdzone", "hall": "w miejskim wykazie, bez opisu", "rate": "Do ustalenia", "km": 1.8, "ptg": 20, "ptb": 20, "wg": 30, "wb": 30, "cg": 15, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "viii-lo"}, {"n": "SP 71", "d": "Grunwald / Jeżyce", "a": "ul. Przybyszewskiego 37", "p": "61 841 71 16", "rent": "Nie sprawdzone", "hall": "sale 22×11 m, 19×18 m, 9×6 m", "rate": "Rekreacyjnie", "km": 1.8, "ptg": 20, "ptb": 20, "wg": 30, "wb": 30, "cg": 15, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-71"}, {"n": "SP 77", "d": "Łazarz / Grunwald", "a": "ul. Dmowskiego 50", "p": "61 866 59 61", "rent": "Nie sprawdzone", "hall": "sala 144 m²", "rate": "Mała", "km": 1.8, "ptg": 20, "ptb": 20, "wg": 30, "wb": 30, "cg": 15, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-77"}, {"n": "SP 5", "d": "Wilda", "a": "ul. Traugutta 42", "p": "61 833 35 48", "rent": "Nie sprawdzone", "hall": "sala 18×9 m", "rate": "Mała", "km": 2.0, "ptg": 20, "ptb": 20, "wg": 35, "wb": 35, "cg": 15, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-5"}, {"n": "SP 90", "d": "Łazarz / Grunwald", "a": "ul. Chociszewskiego 56", "p": "61 867 20 67", "rent": "Nie sprawdzone", "hall": "sala 18×9 m", "rate": "Mała", "km": 2.1, "ptg": 20, "ptb": 25, "wg": 35, "wb": 35, "cg": 15, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-90"}, {"n": "SP 69 (Zespół Szkół nr 8)", "d": "Łazarz", "a": "ul. Jarochowskiego 62", "p": "61 866 36 21", "rent": "Nie sprawdzone", "hall": "szkoła sportowa, sala nieopisana", "rate": "Do ustalenia", "km": 2.2, "ptg": 20, "ptb": 25, "wg": 35, "wb": 35, "cg": 15, "cb": 10, "hours": "", "note": "Zapytać, czy mają halę", "src": "nabor.pcss.pl", "key": "sp-69-zespol-szkol-nr-8"}, {"n": "SP 3", "d": "Rataje", "a": "os. Piastowskie 27", "p": "61 877 09 37", "rent": "Nie sprawdzone", "hall": "w miejskim wykazie, bez opisu", "rate": "Do ustalenia", "km": 2.4, "ptg": 20, "ptb": 25, "wg": 40, "wb": 40, "cg": 15, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-3"}, {"n": "SP 14 (ZS Sportowych nr 3)", "d": "Rataje", "a": "os. Piastowskie 65", "p": "61 877 13 00", "rent": "Nie sprawdzone", "hall": "w miejskim wykazie, bez opisu", "rate": "Do ustalenia", "km": 2.5, "ptg": 20, "ptb": 25, "wg": 40, "wb": 40, "cg": 15, "cb": 10, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-14-zs-sportowych-nr-3"}, {"n": "SP 10", "d": "Grunwald", "a": "ul. Bosa 9", "p": "61 866 61 20", "rent": "Nie sprawdzone", "hall": "sala gimnastyczna", "rate": "Do ustalenia", "km": 2.6, "ptg": 20, "ptb": 25, "wg": 40, "wb": 40, "cg": 15, "cb": 10, "hours": "", "note": "", "src": "nabor.pcss.pl", "key": "sp-10"}, {"n": "XIV LO", "d": "Rataje", "a": "os. Piastowskie 106", "p": "61 877 36 32", "rent": "Nie sprawdzone", "hall": "w miejskim wykazie, bez opisu", "rate": "Do ustalenia", "km": 2.7, "ptg": 25, "ptb": 25, "wg": 45, "wb": 45, "cg": 15, "cb": 10, "hours": "", "note": "Numer z map Google", "src": "poznan.pl", "key": "xiv-lo"}, {"n": "SP 38", "d": "Winogrady", "a": "ul. Brandstaettera 6", "p": "61 820 36 91", "rent": "Nie sprawdzone", "hall": "lekka hala 41×19 m + hala namiotowa", "rate": "Pełne boisko", "km": 2.9, "ptg": 25, "ptb": 25, "wg": 50, "wb": 50, "cg": 20, "cb": 15, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-38"}, {"n": "SP 2", "d": "Rataje", "a": "os. Jagiellońskie 128", "p": "61 879 14 41", "rent": "Nie sprawdzone", "hall": "sala 23,6×11,8 m", "rate": "Rekreacyjnie", "km": 3.1, "ptg": 25, "ptb": 25, "wg": 50, "wb": 50, "cg": 20, "cb": 15, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-2"}, {"n": "SP 19", "d": "Rataje", "a": "os. Oświecenia 1", "p": "61 875 07 22", "rent": "Nie sprawdzone", "hall": "w miejskim wykazie, bez opisu", "rate": "Do ustalenia", "km": 3.1, "ptg": 25, "ptb": 25, "wg": 50, "wb": 50, "cg": 20, "cb": 15, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-19"}, {"n": "SP 20", "d": "Rataje", "a": "os. Rzeczypospolitej 44", "p": "61 877 56 31", "rent": "Nie sprawdzone", "hall": "sala 18×9 m", "rate": "Mała", "km": 3.1, "ptg": 25, "ptb": 25, "wg": 50, "wb": 50, "cg": 20, "cb": 15, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-20"}, {"n": "X LO", "d": "Rataje", "a": "os. Rzeczypospolitej 111", "p": "61 877 19 59", "rent": "Nie sprawdzone", "hall": "hala 30×26 m", "rate": "Pełne boisko", "km": 3.2, "ptg": 25, "ptb": 25, "wg": 50, "wb": 50, "cg": 20, "cb": 15, "hours": "", "note": "", "src": "poznan.pl", "key": "x-lo"}, {"n": "SP 74", "d": "Grunwald", "a": "ul. Trybunalska 17/25", "p": "61 662 18 37", "rent": "Nie sprawdzone", "hall": "sala 18×9 m", "rate": "Mała", "km": 3.3, "ptg": 25, "ptb": 25, "wg": 55, "wb": 55, "cg": 20, "cb": 15, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-74"}, {"n": "SP 27", "d": "Winogrady", "a": "ul. Winiary 2", "p": "61 823 33 89", "rent": "Nie sprawdzone", "hall": "3 sale gimnastyczne", "rate": "Do ustalenia", "km": 3.4, "ptg": 25, "ptb": 30, "wg": 55, "wb": 55, "cg": 20, "cb": 15, "hours": "", "note": "", "src": "nabor.pcss.pl", "key": "sp-27"}, {"n": "SP 66", "d": "Winogrady", "a": "os. Przyjaźni 127", "p": "61 820 09 41", "rent": "Nie sprawdzone", "hall": "w miejskim wykazie, bez opisu", "rate": "Do ustalenia", "km": 3.4, "ptg": 25, "ptb": 30, "wg": 55, "wb": 55, "cg": 20, "cb": 15, "hours": "", "note": "Budynek B: 61 820 06 62", "src": "poznan.pl", "key": "sp-66"}, {"n": "ZS Łączności", "d": "Winogrady", "a": "ul. Przełajowa 4", "p": "61 825 00 11", "rent": "Nie sprawdzone", "hall": "w miejskim wykazie, bez opisu", "rate": "Do ustalenia", "km": 3.4, "ptg": 25, "ptb": 30, "wg": 55, "wb": 55, "cg": 20, "cb": 15, "hours": "", "note": "", "src": "poznan.pl", "key": "zs-lacznosci"}, {"n": "SP 7", "d": "Grunwald", "a": "ul. Galileusza 14", "p": "61 862 49 31", "rent": "Nie sprawdzone", "hall": "2 sale 26,5×14,8 m", "rate": "Prawie pełne", "km": 3.7, "ptg": 25, "ptb": 30, "wg": 60, "wb": 60, "cg": 20, "cb": 15, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-7"}, {"n": "SP 18", "d": "Rataje", "a": "os. Armii Krajowej 100", "p": "61 877 57 15", "rent": "Nie sprawdzone", "hall": "sala 24×12 m + 18×9 m", "rate": "Rekreacyjnie", "km": 3.8, "ptg": 30, "ptb": 30, "wg": 60, "wb": 60, "cg": 20, "cb": 15, "hours": "", "note": "", "src": "poznan.pl, BIP", "key": "sp-18"}, {"n": "SP 4", "d": "Grunwald", "a": "ul. Rawicka 12/14", "p": "61 830 86 20", "rent": "Nie sprawdzone", "hall": "sale 18×9 m i 8×16 m", "rate": "Mała", "km": 4.2, "ptg": 30, "ptb": 30, "wg": 70, "wb": 70, "cg": 25, "cb": 15, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-4"}, {"n": "SP 11", "d": "Winogrady", "a": "os. Wichrowe Wzgórze 119", "p": "61 823 04 31", "rent": "Nie sprawdzone", "hall": "2 sale 26,4×15 m", "rate": "Prawie pełne", "km": 4.2, "ptg": 30, "ptb": 30, "wg": 70, "wb": 70, "cg": 25, "cb": 15, "hours": "", "note": "", "src": "poznan.pl", "key": "sp-11"}, {"n": "XX LO", "d": "Winogrady", "a": "os. Wichrowe Wzgórze 111", "p": "61 820 82 03", "rent": "Nie sprawdzone", "hall": "nowa hala 32×20,8 m, trybuny 200+", "rate": "Pełne boisko", "km": 4.5, "ptg": 30, "ptb": 30, "wg": 75, "wb": 75, "cg": 25, "cb": 15, "hours": "", "note": "Hala z 2025 r.", "src": "poznan.pl", "key": "xx-lo"}, {"n": "SP 47 / XVII LO", "d": "Rataje", "a": "os. Czecha 59", "p": "61 877 60 58", "rent": "Nie sprawdzone", "hall": "sale gimnastyczne", "rate": "Do ustalenia", "km": 4.9, "ptg": 35, "ptb": 35, "wg": 80, "wb": 80, "cg": 25, "cb": 20, "hours": "", "note": "", "src": "nabor.pcss.pl", "key": "sp-47-xvii-lo"}, {"n": "SP 54", "d": "Grunwald (obrzeża)", "a": "ul. Małoszyńska 38", "p": "61 868 96 92", "rent": "Nie sprawdzone", "hall": "lekka hala + sala", "rate": "Do ustalenia", "km": 5.2, "ptg": 35, "ptb": 35, "wg": 85, "wb": 85, "cg": 30, "cb": 20, "hours": "", "note": "", "src": "nabor.pcss.pl", "key": "sp-54"}, {"n": "ZSO nr 2", "d": "Rataje (obrzeża)", "a": "ul. Tarnowska 27", "p": "61 879 80 90", "rent": "Nie sprawdzone", "hall": "hala 44×28 m, 250 miejsc", "rate": "Pełne boisko", "km": 8.7, "ptg": 50, "ptb": 50, "wg": 140, "wb": 140, "cg": 45, "cb": 30, "hours": "", "note": "", "src": "poznan.pl", "key": "zso-nr-2"}]</script>
+<script>
+const S=JSON.parse(document.getElementById('data').textContent);
+const STAT={'':'Bez zmiany statusu',noanswer:'Nie odebrali',answered:'Odebrali – mamy informacje',wait:'Czekamy na odpowiedź',free:'Są wolne terminy',booked:'Zarezerwowane przez nas',no:'Nie wynajmują / odmowa',reopen:'Przywróć na listę'};
+const MAX=4;
+const CLS={noanswer:'wait',answered:'ok',wait:'wait',free:'ok',booked:'ok',no:'no'};
+const DAYS=['pn','wt','śr','cz','pt','so','nd'];
+const STATION='Dworcowa 2, 61-801 Poznań';
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(label,fn,cls)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;return b};
+const link=(label,url)=>{const a=el('a',null,label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
+const http=u=>/^https?:\/\//i.test(u||'');
+const dest=s=>s.a+', Poznań';
+const gmTag=()=>{const g=el('span','gm','Google Maps');g.translate=false;return g};
+let notes={},info={},fb=null,db=null,ready=false;
+let me='';try{me=localStorage.getItem('hale-name')||''}catch(e){}
+const remember=v=>{me=v;try{localStorage.setItem('hale-name',v)}catch(e){}};
+for(const [k,v] of Object.entries(STAT)) if(k&&k!=='reopen'){const o=el('option',null,v);o.value=k;$('fs').appendChild(o)}
+{const o=el('option',null,'Jeszcze bez statusu');o.value='none';$('fs').appendChild(o)}
+
+/* ---------- karty ---------- */
+const cards=S.map(s=>{
+ const k={s,status:'',g:null};
+ const c=k.c=el('article','card');const top=el('div','top');top.appendChild(el('h2',null,s.n));top.appendChild(el('span','mut',s.km.toFixed(1).replace('.',',')+' km'));c.appendChild(top);
+ c.appendChild(el('div','mut',s.a+' · '+s.d));
+ const tags=el('div','tags');const yes=s.rent.startsWith('TAK'),past=s.rent.startsWith('Był');
+ tags.appendChild(el('span','tag'+(yes?' ok':past?' wait':''),yes?'Ogłaszają wynajem':past?s.rent.replace('Był: umowa','Wynajmowali w'):'Wynajem niesprawdzony'));
+ if(s.rate!=='Do ustalenia')tags.appendChild(el('span','tag',s.rate==='Mała'?'Mała sala':s.rate));
+ k.st=el('span','tag');k.pt=el('span','tag','Mamy cennik');k.ht=el('span','tag','Mamy harmonogram');tags.append(k.st,k.pt,k.ht);c.appendChild(tags);
+ const tel=el('div','tel');const a=el('a',null,s.p);a.href='tel:'+s.p.split(' w.')[0].replace(/\s/g,'');tel.appendChild(a);
+ const cp=btn('Kopiuj',()=>navigator.clipboard.writeText(s.p).then(()=>cp.textContent='Skopiowano').catch(()=>cp.textContent='Zaznacz numer ręcznie'));tel.appendChild(cp);c.appendChild(tel);
+ const q=el('div','row quick');k.na=btn('',()=>noAnswer(k));k.na.disabled=true;k.naerr=el('span','err');q.append(k.na,k.naerr);c.appendChild(q);
+
+ const d=el('details');d.appendChild(el('summary',null,'Sala i dojazd'));d.appendChild(el('p',null,s.hall));
+ k.times=el('div');d.appendChild(k.times);
+ const r=el('div','row');k.gbtn=btn('Czasy z Google Maps',()=>fetchTimes([k],k.gbtn));k.gbtn.hidden=true;r.appendChild(k.gbtn);
+ r.appendChild(link('Otwórz trasę w Mapach','https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(STATION)+'&destination='+encodeURIComponent(dest(s))));d.appendChild(r);
+ k.gerr=el('div','err');d.appendChild(k.gerr);
+ for(const [l,v] of [['Godziny kontaktu',s.hours],['Uwagi',s.note],['Źródło',s.src]]) if(v)d.appendChild(el('div','mut',l+': '+v));
+ c.appendChild(d);
+
+ const id=el('details');k.isum=el('summary',null,'Cennik i harmonogram');id.appendChild(k.isum);k.view=el('div');k.edit=el('div');
+ k.ebtn=btn('Dodaj / edytuj',()=>openEdit(k));k.ebtn.hidden=true;id.append(k.view,k.ebtn,k.edit);c.appendChild(id);
+
+ const nd=k.nd=el('details');k.sum=el('summary',null,'Notatki');nd.appendChild(k.sum);k.box=el('div');nd.appendChild(k.box);
+ const f=el('form');const nm=el('input');nm.placeholder='Twoje imię';nm.maxLength=40;nm.required=true;nm.value=me;nm.setAttribute('aria-label','Twoje imię');
+ const sel=el('select');sel.setAttribute('aria-label','Status');for(const [v,l] of Object.entries(STAT)){const o=el('option',null,l);o.value=v;sel.appendChild(o)}
+ const tx=el('textarea');tx.rows=2;tx.maxLength=1000;tx.required=true;tx.placeholder='Np. dzwoniliśmy, powiedzieli…';tx.setAttribute('aria-label','Notatka');
+ const send=k.send=el('button','primary','Dodaj notatkę');send.type='submit';send.disabled=true;const err=el('div','err');
+ f.append(nm,sel,tx,send,err);nd.appendChild(f);c.appendChild(nd);
+ f.onsubmit=async e=>{e.preventDefault();const author=nm.value.trim(),text=tx.value.trim();if(!ready||!author||!text)return;
+  send.disabled=true;err.textContent='';remember(author);
+  const wait=setTimeout(()=>err.textContent='Czekam na internet – nie zamykaj strony.',8000);
+  try{await fb.addDoc(fb.collection(db,'notes'),{school:s.a,author,text,status:sel.value,at:Date.now()});tx.value='';sel.value='';err.textContent=''}
+  catch(x){err.textContent='Nie zapisano. Sprawdź internet. Tekst został w polu.'}
+  clearTimeout(wait);send.disabled=!ready};
+ return k;
+});
+
+/* ---------- czasy ---------- */
+function drawTimes(k){
+ const s=k.s,g=k.g;const tb=el('table');const row=(cells,h)=>{const tr=el('tr');cells.forEach(x=>tr.appendChild(el(h?'th':'td',null,x)));tb.appendChild(tr)};
+ const m=v=>v==null?'–':v+' min';
+ row([g?'Na '+g.date:'Szacunek','Dojazd 17–20','Powrót 21–23'],true);
+ row(['MPK',m(g?g.ptg:s.ptg),m(g?g.ptb:s.ptb)]);row(['Pieszo',m(g?g.wg:s.wg),m(g?g.wg:s.wb)]);row(['Auto',m(g?g.cg:s.cg),m(g?g.cb:s.cb)]);
+ k.times.replaceChildren(tb);
+ if(g){const p=el('div','mut','Źródło czasów: ');p.appendChild(gmTag());p.append('. Średnia z dwóch godzin wyjścia. „–” = brak trasy. Trasy piesze są w wersji beta i mogą pomijać chodniki.');k.times.appendChild(p)}
+}
+let maps=null;
+function loadMaps(){
+ if(maps)return maps;
+ maps=new Promise((ok,no)=>{
+  const t=setTimeout(()=>no(new Error('timeout')),15000);
+  window.__gm=()=>{clearTimeout(t);google.maps.importLibrary('routes').then(ok,no)};
+  window.gm_authFailure=()=>{$('tinfo').textContent='Google odrzuca klucz. Sprawdź klucz i jego ograniczenia.'};
+  const sc=document.createElement('script');sc.src='https://maps.googleapis.com/maps/api/js?loading=async&callback=__gm&language=pl&region=pl&key='+encodeURIComponent(window.MAPS_API_KEY);
+  sc.onerror=()=>{clearTimeout(t);no(new Error('load'))};document.head.appendChild(sc);
+ });
+ maps.catch(()=>{maps=null});return maps;
+}
+function nextAt(day,h,min){const d=new Date();d.setHours(h,min,0,0);let add=(day-d.getDay()+7)%7;d.setDate(d.getDate()+add);if(d<=new Date(Date.now()+60000))d.setDate(d.getDate()+7);return d}
+const avg=a=>{const v=a.filter(x=>x!=null);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null};
+async function fetchTimes(list,button){
+ const label=button.textContent;button.disabled=true;button.textContent='Pobieram…';list.forEach(k=>k.gerr.textContent='');
+ try{
+  const {RouteMatrix}=await loadMaps();const day=+$('day').value;const places=list.map(k=>dest(k.s));
+  const ask=async(mode,back,time)=>{
+   const req={origins:back?places:[STATION],destinations:back?[STATION]:places,travelMode:mode,fields:['durationMillis','condition']};
+   if(time)req.departureTime=time;if(mode==='DRIVING')req.routingPreference='TRAFFIC_AWARE';
+   const {matrix}=await RouteMatrix.computeRouteMatrix(req);
+   return places.map((_,i)=>{const it=back?matrix.rows[i].items[0]:matrix.rows[0].items[i];return it&&it.condition==='ROUTE_EXISTS'&&it.durationMillis!=null?it.durationMillis/60000:null});
+  };
+  const go=[nextAt(day,17,30),nextAt(day,19,0)],back=[nextAt(day,21,15),nextAt(day,22,30)];
+  const [t1,t2,t3,t4,c1,c2,c3,c4,w]=await Promise.all([
+   ask('TRANSIT',false,go[0]),ask('TRANSIT',false,go[1]),ask('TRANSIT',true,back[0]),ask('TRANSIT',true,back[1]),
+   ask('DRIVING',false,go[0]),ask('DRIVING',false,go[1]),ask('DRIVING',true,back[0]),ask('DRIVING',true,back[1]),
+   ask('WALKING',false,null)]);
+  const date=go[0].toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'numeric'});
+  list.forEach((k,i)=>{k.g={date,ptg:avg([t1[i],t2[i]]),ptb:avg([t3[i],t4[i]]),cg:avg([c1[i],c2[i]]),cb:avg([c3[i],c4[i]]),wg:avg([w[i]])};drawTimes(k)});
+  $('tinfo').textContent='Pobrano dla: '+(list.length===1?list[0].s.n:'szkół: '+list.length)+' ('+date+'). Reszta to szacunki.';
+  sort();
+ }catch(e){console.error(e);list.forEach(k=>k.gerr.textContent='Nie udało się pobrać czasów. Sprawdź klucz i limit w Google Cloud.');$('tinfo').textContent='Nie udało się pobrać czasów z Google Maps. Zostają poprzednie.'}
+ button.disabled=false;button.textContent=label;
+}
+
+/* ---------- cennik i harmonogram ---------- */
+function current(k){
+ const s=k.s,v=info[s.key];const seed=s.seed||{};
+ const d=v||seed;
+ return{price:String(d.price||''),priceUrl:String(d.priceUrl||''),days:DAYS.map((_,i)=>String((d.days||[])[i]||'')),scheduleUrl:String(d.scheduleUrl||''),author:v?String(v.author||''):'',at:v?Number(v.at)||0:0};
+}
+function drawInfo(k){
+ const d=current(k);const hasP=!!(d.price||d.priceUrl),hasH=!!(d.scheduleUrl||d.days.some(x=>x));
+ k.pt.hidden=!hasP;k.ht.hidden=!hasH;
+ const out=[];
+ if(d.price)out.push(el('div','pre','Cennik: '+d.price));
+ if(http(d.priceUrl)){const p=el('div');p.appendChild(link('Otwórz cennik',d.priceUrl));out.push(p)}
+ if(d.days.some(x=>x)){const tb=el('table');d.days.forEach((x,i)=>{if(!x)return;const tr=el('tr');tr.append(el('td',null,DAYS[i]),el('td',null,x));tb.appendChild(tr)});out.push(tb)}
+ if(http(d.scheduleUrl)){const p=el('div');p.appendChild(link('Otwórz harmonogram',d.scheduleUrl));out.push(p)}
+ if(!hasP&&!hasH)out.push(el('p','mut','Jeszcze nic nie mamy.'));
+ if(d.at)out.push(el('div','mut','Zmienił(a): '+d.author+' · '+new Date(d.at).toLocaleDateString('pl-PL')));
+ else if(hasP||hasH)out.push(el('div','mut','Z internetu – potwierdź przez telefon.'));
+ k.view.replaceChildren(...out);k.ebtn.hidden=!ready||!!k.edit.firstChild;
+}
+function openEdit(k){
+ const d=current(k);let base=d.at;const f=el('form');
+ const inp=(value,ph,max,type)=>{const i=el(type==='area'?'textarea':'input','wide');if(type&&type!=='area')i.type=type;i.value=value;i.placeholder=ph;i.maxLength=max;i.setAttribute('aria-label',ph);return i};
+ const price=inp(d.price,'Cena, np. 150 zł/h cała sala',500,'area');const pu=inp(d.priceUrl,'Link do cennika (https://…)',500,'url');
+ f.append(price,pu,el('div','wide mut','Wolne godziny (puste = nie wiemy):'));
+ const days=DAYS.map((n,i)=>{const l=el('label','wide');const x=el('input');x.value=d.days[i];x.maxLength=60;x.placeholder='np. 18–20';l.append(el('span',null,n),x);f.appendChild(l);return x});
+ const su=inp(d.scheduleUrl,'Link do harmonogramu (https://…)',500,'url');const nm=inp(me,'Twoje imię',40);nm.required=true;
+ const save=el('button','primary','Zapisz');save.type='submit';const cancel=btn('Anuluj',()=>{k.edit.replaceChildren();drawInfo(k)},'wide');const err=el('div','err');
+ f.append(su,nm,save,cancel,err);k.edit.replaceChildren(f);k.ebtn.hidden=true;
+ f.onsubmit=async e=>{e.preventDefault();const author=nm.value.trim();if(!ready||!author)return;
+  const now=current(k);if(now.at!==base){base=now.at;err.textContent=now.author+' zmienił(a) te dane w trakcie edycji. Sprawdź je wyżej; drugie „Zapisz” je nadpisze.';return}
+  const data={price:price.value.trim(),priceUrl:pu.value.trim(),days:days.map(x=>x.value.trim()),scheduleUrl:su.value.trim(),author,at:Date.now()};
+  if([data.priceUrl,data.scheduleUrl].some(u=>u&&!http(u))){err.textContent='Link musi zaczynać się od https://';return}
+  remember(author);save.disabled=true;err.textContent='';
+  const wait=setTimeout(()=>err.textContent='Czekam na internet – nie zamykaj strony.',8000);
+  try{await fb.setDoc(fb.doc(db,'details',k.s.key),data);k.edit.replaceChildren();drawInfo(k)}
+  catch(x){err.textContent='Nie zapisano. Sprawdź internet.';save.disabled=false}
+  clearTimeout(wait);
+ };
+}
+
+/* ---------- notatki, filtry ---------- */
+function drawNotes(k){
+ const list=(notes[k.s.a]||[]).slice().sort((a,b)=>b.at-a.at);
+ k.sum.textContent=list.length?'Notatki ('+list.length+')':'Notatki';
+  const marked=list.filter(n=>n.status&&STAT[n.status]);
+ const last=marked.length?marked[0].status:'';
+ let tries=0;for(const n of marked){if(n.status!=='noanswer')break;tries++}
+ k.tries=tries;k.status=last==='reopen'?'':last;
+ k.gone=last==='no'||tries>=MAX;
+ k.na.textContent='Nie odebrali ('+Math.min(tries,MAX)+'/'+MAX+')';k.na.hidden=k.gone;
+ k.st.hidden=!k.status;k.st.textContent=last==='noanswer'?'Nie odebrali ×'+tries:STAT[k.status]||'';k.st.className='tag '+(CLS[k.status]||'');
+ k.box.replaceChildren(...list.map(n=>{const d=el('div','note');const h=el('div','mut',n.author+' · '+new Date(n.at).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'})+(n.status&&STAT[n.status]?' · '+STAT[n.status]:''));
+  let armed=false;const b=btn('Usuń',async()=>{if(!armed){armed=true;b.textContent='Na pewno usunąć?';return}try{await fb.deleteDoc(fb.doc(db,'notes',n.id))}catch(x){b.textContent='Nie udało się'}});h.appendChild(b);
+  d.append(h,el('div','pre',n.text));return d}));
+}
+async function noAnswer(k){
+ if(!ready||k.na.disabled)return;k.na.disabled=true;k.naerr.textContent='';const n=k.tries+1;
+ const wait=setTimeout(()=>k.naerr.textContent='Czekam na internet – nie zamykaj strony.',8000);
+ try{await fb.addDoc(fb.collection(db,'notes'),{school:k.s.a,author:me||'Ktoś',text:'Dzwoniliśmy, nie odebrali.',status:'noanswer',at:Date.now()});
+  k.naerr.textContent='';toast(n>=MAX?k.s.n+' trafia do „Odpadły” na dole.':k.s.n+': zapisano próbę '+n+' z '+MAX+'. Pomyłka? Usuń ją w notatkach.')}
+ catch(x){k.naerr.textContent='Nie zapisano. Sprawdź internet.'}
+ clearTimeout(wait);setTimeout(()=>k.na.disabled=!ready,3000);
+}
+let tt=0;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)}
+const TALK={free:0,booked:0,answered:1,wait:2};
+const saved=k=>!!info[k.s.key];
+const groupOf=k=>k.gone?'closed':(k.status in TALK||saved(k))?'talk':'new';
+const rankTalk=k=>k.status in TALK?TALK[k.status]:1;
+function place(box,list){
+ list.forEach((k,i)=>{if(box.children[i]===k.c)return;
+  const a=document.activeElement;if(k.c.parentNode&&k.c.contains(a)&&a.matches('textarea,input')&&a.value)return;
+  box.insertBefore(k.c,box.children[i]||null)});
+}
+function filter(){
+ const q=$('q').value.trim().toLowerCase(),fd=$('fd').value,fr=$('fr').value,fbv=$('fb').value,fs=$('fs').value;let n=0;
+ for(const k of cards){const s=k.s;
+  const rent=!fr||(fr==='info'?!k.pt.hidden||!k.ht.hidden:s.rent.startsWith('TAK')||(fr==='past'&&s.rent.startsWith('Był')));
+  const ok=(!q||(s.n+' '+s.a).toLowerCase().includes(q))&&(!fd||s.d.includes(fd))&&rent&&(!fbv||(fbv==='full'?/^P/.test(s.rate):s.rate!=='Mała'))&&(!fs||(fs==='none'?!k.status:k.status===fs));
+  k.c.hidden=!ok&&!k.c.contains(document.activeElement);if(ok)n++}
+  $('count').textContent=n?'Pokazane: '+n+' z '+cards.length:'Nic nie pasuje – zmień filtry.';
+ const shown=g=>cards.filter(k=>groupOf(k)===g&&!k.c.hidden).length;
+ $('htalk').textContent='Rozmawialiśmy ('+shown('talk')+')';$('gtalk').hidden=!cards.some(k=>groupOf(k)==='talk');
+ $('hnew').textContent='Jeszcze bez rozmowy ('+shown('new')+')';$('gnew').hidden=!shown('new');
+ $('hclosed').textContent='Odpadły ('+shown('closed')+')';$('closed').hidden=!cards.some(k=>k.gone);
+ const t=shown('talk');$('gfetch').hidden=!window.MAPS_API_KEY||!t;
+ if(!$('gfetch').disabled)$('gfetch').textContent='Pobierz czasy dla tych szkół ('+t+')';
+}
+const RK=s=>s.rent.startsWith('TAK')?0:s.rent.includes('2025')?1:s.rent.startsWith('Był')?2:3;
+const PT=k=>k.g&&k.g.ptg!=null?k.g.ptg:k.s.ptg;
+function sort(){
+ const m=$('so').value;const by=(a,b)=>m==='km'?a.s.km-b.s.km:m==='ptg'?PT(a)-PT(b)||a.s.km-b.s.km:RK(a.s)-RK(b.s)||a.s.km-b.s.km;
+ for(const g of ['talk','new','closed']){
+  const list=cards.filter(k=>groupOf(k)===g).sort(g==='talk'&&m==='rent'?(a,b)=>rankTalk(a)-rankTalk(b)||by(a,b):by);
+  place($('l'+g),list)}
+}
+$('gfetch').onclick=()=>{const l=cards.filter(k=>groupOf(k)==='talk'&&!k.c.hidden);if(l.length)fetchTimes(l,$('gfetch')).then(filter)};
+['q','fd','fr','fb','fs'].forEach(i=>$(i).addEventListener('input',filter));$('so').addEventListener('input',sort);
+cards.forEach(k=>{drawTimes(k);drawInfo(k);drawNotes(k)});sort();filter();
+if(window.MAPS_API_KEY){$('gbar').hidden=false;cards.forEach(k=>k.gbtn.hidden=false)}
+
+/* ---------- baza ---------- */
+const sync=t=>{$('sync').textContent=t;$('sync').hidden=!t};
+(async()=>{
+ const cfg=window.FIREBASE_CONFIG;
+ if(!cfg||!cfg.projectId){sync('Notatki i cenniki nie są jeszcze włączone (brak ustawień w config.js).');cards.forEach(k=>{k.nd.hidden=true;k.na.hidden=true});return}
+ const slow=setTimeout(()=>sync('Nie mogę połączyć się z bazą. Sprawdź internet.'),10000);
+ try{
+  const base='https://www.gstatic.com/firebasejs/13.5.0/';
+  const [app,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-firestore.js')]);
+  fb=f;db=f.getFirestore(app.initializeApp(cfg));
+ }catch(e){clearTimeout(slow);sync('Nie udało się włączyć bazy. Sprawdź internet i config.js.');return}
+ const got={};
+ const check=(name,snap)=>{if(!snap.metadata.fromCache)got[name]=true;ready=!!(got.n&&got.d);if(ready){clearTimeout(slow);sync('')}
+  cards.forEach(k=>{k.send.disabled=k.na.disabled=!ready;drawInfo(k)});sort();filter()};
+ const fail=()=>{clearTimeout(slow);sync('Baza nie odpowiada lub reguły ją blokują. Odśwież stronę i sprawdź reguły w Firebase.')};
+ fb.onSnapshot(fb.collection(db,'notes'),{includeMetadataChanges:true},snap=>{
+  notes={};for(const d of snap.docs){const v=d.data();if(v&&typeof v.school==='string'){(notes[v.school]=notes[v.school]||[]).push({id:d.id,author:String(v.author||'?'),text:String(v.text||''),status:String(v.status||''),at:Number(v.at)||0})}}
+  cards.forEach(drawNotes);check('n',snap)},fail);
+ fb.onSnapshot(fb.collection(db,'details'),{includeMetadataChanges:true},snap=>{
+  info={};for(const d of snap.docs)info[d.id]=d.data();check('d',snap)},fail);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+// Wklej w Firebase: Firestore Database → Rules → Publish.
+// Uwaga: bez logowania i bez kodu – każdy, kto zna stronę, może czytać i zmieniać dane.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function short(v, max) { return v is string && v.size() <= max; }
+    function filled(v, max) { return short(v, max) && v.size() > 0; }
+
+    match /notes/{note} {
+      function valid(d) {
+        return d.keys().hasOnly(['school', 'author', 'text', 'status', 'at'])
+          && d.keys().hasAll(['school', 'author', 'text', 'status', 'at'])
+          && filled(d.school, 100) && filled(d.author, 40) && filled(d.text, 1000)
+          && d.status in ['', 'noanswer', 'answered', 'wait', 'free', 'booked', 'no', 'reopen']
+          && d.at is number;
+      }
+      allow read, delete: if true;
+      allow create: if valid(request.resource.data);
+      allow update: if false;
+    }
+
+    match /details/{school} {
+      function valid(d) {
+        return d.keys().hasOnly(['price', 'priceUrl', 'days', 'scheduleUrl', 'author', 'at'])
+          && d.keys().hasAll(['price', 'priceUrl', 'days', 'scheduleUrl', 'author', 'at'])
+          && short(d.price, 500) && short(d.priceUrl, 500) && short(d.scheduleUrl, 500)
+          && d.days is list && d.days.size() == 7
+          && short(d.days[0], 60) && short(d.days[1], 60) && short(d.days[2], 60)
+          && short(d.days[3], 60) && short(d.days[4], 60) && short(d.days[5], 60)
+          && short(d.days[6], 60)
+          && filled(d.author, 40) && d.at is number;
+      }
+      allow read: if true;
+      allow create, update: if valid(request.resource.data);
+      allow delete: if false;
+    }
+  }
+}
